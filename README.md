@@ -2,7 +2,9 @@
 
 [![Selenium tests](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml/badge.svg)](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml)
 
-Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG** and **Maven**, using the Page Object Model. Tests run in CI in Chrome on every push and weekly to catch changes on the site; Firefox can be run from the Actions tab (the site tends to stop responding to headless Firefox).
+Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG**, **Allure** and **Maven**, using the Page Object Model. Tests run in CI in Chrome on every push and weekly to catch changes on the site; Firefox can be run from the Actions tab (the site tends to stop responding to headless Firefox).
+
+📊 **Latest test report:** [veronika181.github.io/selenium-java-edalnice](https://veronika181.github.io/selenium-java-edalnice/) (Allure, published by CI after every run on `main`, with screenshots of failures)
 
 The same scenarios in Python + pytest: [AutomationTesting_OwnProject](https://github.com/Veronika181/AutomationTesting_OwnProject).
 
@@ -25,7 +27,7 @@ src/test/java/cz/veronika/edalnice/
   driver/DriverFactory.java      # Chrome / Firefox, Selenium Manager downloads drivers
   pages/                         # Page Objects: BasePage, HomePage, PurchasePage
   tests/                         # BaseTest (ThreadLocal driver) and test classes
-  utils/ScreenshotListener.java  # screenshot on failure -> target/screenshots/
+  utils/ScreenshotListener.java  # screenshot on failure -> Allure report + target/screenshots/
 testng.xml                       # suite, parallel execution by class
 .github/workflows/tests.yml      # CI: Chrome on push, Firefox on demand, weekly schedule
 ```
@@ -37,7 +39,7 @@ Design choices:
 - **Explicit waits only.** No `Thread.sleep`, no implicit waits.
 - **Parallel and isolated:** each test gets a fresh browser through a `ThreadLocal` driver; classes run in parallel.
 - **Data-driven tests** with TestNG `@DataProvider`.
-- **Screenshot on failure** via a TestNG listener, uploaded as a CI artifact.
+- **Screenshot on failure** via an Allure lifecycle hook: attached to the failed test in the Allure report and uploaded as a CI artifact.
 
 ## Running the tests
 
@@ -48,6 +50,7 @@ mvn test                                  # headless Chrome
 mvn test -Dheadless=false                 # show the browser window
 mvn test -Dbrowser=firefox                # Firefox
 mvn test -Dtest=PurchaseFormTest          # one test class
+mvn allure:report                         # HTML report in target/site/allure-maven-plugin
 ```
 
 Reports: `target/surefire-reports/` (open `index.html`).

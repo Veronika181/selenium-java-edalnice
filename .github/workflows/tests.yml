@@ -16,6 +16,11 @@ on:
     # Každé pondělí v 6:00 UTC: upozorní, když se web eDálnice změní.
     - cron: '0 6 * * 1'
 
+# Na Pages se nasazuje vždy jen jeden report najednou.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -37,6 +42,10 @@ jobs:
       - name: Run tests (${{ matrix.browser }})
         run: mvn -B test -Dbrowser=${{ matrix.browser }}
 
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: mvn -B allure:report
+
       - name: Upload reports and screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -45,4 +54,26 @@ jobs:
           path: |
             target/surefire-reports/
             target/screenshots/
+            target/site/allure-maven-plugin/
           retention-days: 14
+
+      - name: Upload Allure report for GitHub Pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && matrix.browser == 'chrome' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/site/allure-maven-plugin
+
+  publish-report:
+    # Report se zveřejní i po neúspěšném běhu, aby bylo vidět, co selhalo (včetně screenshotů).
+    needs: test
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (inputs.browser || 'chrome') == 'chrome' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
