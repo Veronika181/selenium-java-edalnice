@@ -1,0 +1,57 @@
+# Selenium + Java + TestNG tests for eDálnice
+
+[![Selenium tests](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml/badge.svg)](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml)
+
+Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG** and **Maven**, using the Page Object Model. Tests run in CI on every push in Chrome and Firefox, and weekly to catch changes on the site.
+
+The same scenarios in Python + pytest: [AutomationTesting_OwnProject](https://github.com/Veronika181/AutomationTesting_OwnProject).
+
+## What is tested
+
+| Test class | Scenarios |
+|---|---|
+| `HomePageTest` | Home page loads, four vignette types are offered, "Buy" opens the purchase wizard, info pages load (data provider) |
+| `ValidityCheckTest` | Validity check with an empty licence plate shows a validation error |
+| `LanguageTest` | Switching to English, German and Polish (data provider), English heading |
+| `PurchaseFormTest` | Wizard has 5 steps, empty and mismatched plates show errors, the plate field strips spaces and dashes and uppercases letters |
+
+**The tests are read-only.** The site is a production government e-shop, so they never go past the first step of the purchase and never submit a real licence plate (the shop would look it up in the vehicle registry).
+
+## Project structure
+
+```
+src/test/java/cz/veronika/edalnice/
+  config/Config.java             # base URL, browser, headless from system properties
+  driver/DriverFactory.java      # Chrome / Firefox, Selenium Manager downloads drivers
+  pages/                         # Page Objects: BasePage, HomePage, PurchasePage
+  tests/                         # BaseTest (ThreadLocal driver) and test classes
+  utils/ScreenshotListener.java  # screenshot on failure -> target/screenshots/
+testng.xml                       # suite, parallel execution by class
+.github/workflows/tests.yml      # CI: Chrome + Firefox matrix, weekly schedule
+```
+
+Design choices:
+
+- **Page Object Model** with a shared `BasePage`. Tests read like scenarios.
+- **Stable locators:** `data-testid` attributes and visible text, no absolute XPaths.
+- **Explicit waits only.** No `Thread.sleep`, no implicit waits.
+- **Parallel and isolated:** each test gets a fresh browser through a `ThreadLocal` driver; classes run in parallel.
+- **Data-driven tests** with TestNG `@DataProvider`.
+- **Screenshot on failure** via a TestNG listener, uploaded as a CI artifact.
+
+## Running the tests
+
+Requires JDK 21+, Maven and Chrome or Firefox.
+
+```
+mvn test                                  # headless Chrome
+mvn test -Dheadless=false                 # show the browser window
+mvn test -Dbrowser=firefox                # Firefox
+mvn test -Dtest=PurchaseFormTest          # one test class
+```
+
+Reports: `target/surefire-reports/` (open `index.html`).
+
+## Author
+
+Veronika Ondrušová · QA Automation Engineer · [LinkedIn](https://www.linkedin.com/in/veronika-obrtelov%C3%A1/) · [Portfolio](https://veronika181.github.io/)
