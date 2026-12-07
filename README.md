@@ -2,7 +2,7 @@
 
 [![Selenium tests](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml/badge.svg)](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml)
 
-Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG**, **Allure** and **Maven**, using the Page Object Model. Tests run in CI in Chrome on every push and weekly to catch changes on the site; Firefox can be run from the Actions tab (the site tends to stop responding to headless Firefox).
+Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG**, **Allure** and **Maven**, using the Page Object Model. Tests run in CI in Chrome on every push and weekly to catch changes on the site, and in parallel on a **Selenium Grid in Docker** (Chrome and Edge nodes). Firefox can be run from the Actions tab (the site tends to stop responding to headless Firefox).
 
 📊 **Latest test report:** [veronika181.github.io/selenium-java-edalnice](https://veronika181.github.io/selenium-java-edalnice/) (Allure, published by CI after every run on `main`, with screenshots of failures)
 
@@ -24,12 +24,13 @@ The same scenarios in Python + pytest: [AutomationTesting_OwnProject](https://gi
 ```
 src/test/java/cz/veronika/edalnice/
   config/Config.java             # base URL, browser, headless from system properties
-  driver/DriverFactory.java      # Chrome / Firefox, Selenium Manager downloads drivers
+  driver/DriverFactory.java      # Chrome / Edge / Firefox, local or on Selenium Grid
   pages/                         # Page Objects: BasePage, HomePage, PurchasePage
   tests/                         # BaseTest (ThreadLocal driver) and test classes
   utils/ScreenshotListener.java  # screenshot on failure -> Allure report + target/screenshots/
 testng.xml                       # suite, parallel execution by class
-.github/workflows/tests.yml      # CI: Chrome on push, Firefox on demand, weekly schedule
+docker-compose.yml               # Selenium Grid: hub + Chrome, Edge and Firefox nodes
+.github/workflows/tests.yml      # CI: local Chrome + Grid (Chrome, Edge), weekly schedule
 ```
 
 Design choices:
@@ -38,22 +39,35 @@ Design choices:
 - **Stable locators:** `data-testid` attributes and visible text, no absolute XPaths.
 - **Explicit waits only.** No `Thread.sleep`, no implicit waits.
 - **Parallel and isolated:** each test gets a fresh browser through a `ThreadLocal` driver; classes run in parallel.
+- **Local or remote:** the same tests run on a local browser or on Selenium Grid (`RemoteWebDriver`) just by setting `-DgridUrl`.
 - **Data-driven tests** with TestNG `@DataProvider`.
 - **Screenshot on failure** via an Allure lifecycle hook: attached to the failed test in the Allure report and uploaded as a CI artifact.
 
 ## Running the tests
 
-Requires JDK 21+, Maven and Chrome or Firefox.
+Requires JDK 21+, Maven and Chrome, Edge or Firefox.
 
 ```
 mvn test                                  # headless Chrome
 mvn test -Dheadless=false                 # show the browser window
-mvn test -Dbrowser=firefox                # Firefox
+mvn test -Dbrowser=firefox                # Firefox (or -Dbrowser=edge)
 mvn test -Dtest=PurchaseFormTest          # one test class
 mvn allure:report                         # HTML report in target/site/allure-maven-plugin
 ```
 
 Reports: `target/surefire-reports/` (open `index.html`).
+
+### On Selenium Grid (Docker)
+
+No local browser needed, only Docker:
+
+```
+docker compose up -d                                        # hub + Chrome, Edge, Firefox nodes
+mvn test -DgridUrl=http://localhost:4444 -Dbrowser=edge     # run the suite on the Grid
+docker compose down
+```
+
+The Grid dashboard at http://localhost:4444/ui shows the running sessions (with a live view of the browser).
 
 ## Author
 

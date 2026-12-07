@@ -15,10 +15,12 @@
         <selenium.version>4.54.0</selenium.version>
         <testng.version>7.12.0</testng.version>
         <allure.version>3.2.0</allure.version>
-        <!-- Výchozí hodnoty, lze přepsat: mvn test -Dbrowser=firefox -Dheadless=false -->
+        <!-- Výchozí hodnoty, lze přepsat: mvn test -Dbrowser=firefox|edge -Dheadless=false -->
         <browser>chrome</browser>
         <headless>true</headless>
         <baseUrl>https://edalnice.gov.cz</baseUrl>
+        <!-- Prázdné = lokální prohlížeč; Grid: mvn test -DgridUrl=http://localhost:4444 -->
+        <gridUrl></gridUrl>
     </properties>
 
     <dependencies>
@@ -66,6 +68,7 @@
                         <browser>${browser}</browser>
                         <headless>${headless}</headless>
                         <baseUrl>${baseUrl}</baseUrl>
+                        <gridUrl>${gridUrl}</gridUrl>
                         <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
                     </systemPropertyVariables>
                 </configuration>
