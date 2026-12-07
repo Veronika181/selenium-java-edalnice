@@ -17,4 +17,9 @@ public final class Config {
     public static boolean headless() {
         return Boolean.parseBoolean(System.getProperty("headless", "true"));
     }
+
+    /** Adresa Selenium Gridu, např. http://localhost:4444. Prázdná = prohlížeč běží lokálně. */
+    public static String gridUrl() {
+        return System.getProperty("gridUrl", "").trim();
+    }
 }
