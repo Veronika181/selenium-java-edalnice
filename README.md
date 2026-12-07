@@ -2,7 +2,7 @@
 
 [![Selenium tests](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml/badge.svg)](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml)
 
-Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG** and **Maven**, using the Page Object Model. Tests run in CI on every push in Chrome and Firefox, and weekly to catch changes on the site.
+Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG** and **Maven**, using the Page Object Model. Tests run in CI in Chrome on every push and weekly to catch changes on the site; Firefox can be run from the Actions tab (the site tends to stop responding to headless Firefox).
 
 The same scenarios in Python + pytest: [AutomationTesting_OwnProject](https://github.com/Veronika181/AutomationTesting_OwnProject).
 
@@ -27,7 +27,7 @@ src/test/java/cz/veronika/edalnice/
   tests/                         # BaseTest (ThreadLocal driver) and test classes
   utils/ScreenshotListener.java  # screenshot on failure -> target/screenshots/
 testng.xml                       # suite, parallel execution by class
-.github/workflows/tests.yml      # CI: Chrome + Firefox matrix, weekly schedule
+.github/workflows/tests.yml      # CI: Chrome on push, Firefox on demand, weekly schedule
 ```
 
 Design choices:

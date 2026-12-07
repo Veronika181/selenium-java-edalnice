@@ -27,7 +27,10 @@ public class PurchaseFormTest extends BaseTest {
         PurchasePage purchase = new PurchasePage(driver()).open();
         purchase.clickNext();
 
-        assertEquals(purchase.formMessages(), List.of(FORMAT_ERROR, FORMAT_ERROR));
+        List<String> messages = purchase.formMessages();
+        // Formulář může ukázat i další hlášky (např. k jiným polím), proto počítáme jen tu naši.
+        long formatErrors = messages.stream().filter(FORMAT_ERROR::equals).count();
+        assertEquals(formatErrors, 2L, "Hlášky: " + messages);
     }
 
     @Test(description = "Rozdílné SPZ ukážou chybu neshody")

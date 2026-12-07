@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Prohlížeč'
+        type: choice
+        options: [ chrome, firefox ]
+        default: chrome
   schedule:
     # Každé pondělí v 6:00 UTC: upozorní, když se web eDálnice změní.
     - cron: '0 6 * * 1'
@@ -17,11 +23,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [ chrome, firefox ]
+        # Firefox jen ručně: web eDálnice headless Firefox po pár požadavcích přestane obsluhovat.
+        browser: [ "${{ inputs.browser || 'chrome' }}" ]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -32,7 +39,7 @@ jobs:
 
       - name: Upload reports and screenshots
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-${{ matrix.browser }}
           path: |
