@@ -71,4 +71,4 @@ The Grid dashboard at http://localhost:4444/ui shows the running sessions (with 
 
 ## Author
 
-Veronika Ondrušová · QA Automation Engineer · [LinkedIn](https://www.linkedin.com/in/veronika-ondrusova/) · [Portfolio](https://veronika181.github.io/)
+Veronika Ondrušová · QA Engineer · [LinkedIn](https://www.linkedin.com/in/veronika-ondrusova/) · [Portfolio](https://veronika181.github.io/)
