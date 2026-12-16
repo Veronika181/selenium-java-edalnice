@@ -2,6 +2,8 @@
 
 [![Selenium tests](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml/badge.svg)](https://github.com/Veronika181/selenium-java-edalnice/actions/workflows/tests.yml)
 
+![Allure report: 17 tests, 100 % passed](docs/images/allure-report.png)
+
 Automated UI tests for [edalnice.gov.cz](https://edalnice.gov.cz), the official Czech e-shop for electronic motorway vignettes. Written in **Java 21** with **Selenium WebDriver 4**, **TestNG**, **Allure** and **Maven**, using the Page Object Model. Tests run in CI in Chrome on every push and weekly to catch changes on the site, and in parallel on a **Selenium Grid in Docker** (Chrome and Edge nodes). Firefox can be run from the Actions tab (the site tends to stop responding to headless Firefox).
 
 📊 **Latest test report:** [veronika181.github.io/selenium-java-edalnice](https://veronika181.github.io/selenium-java-edalnice/) (Allure, published by CI after every run on `main`, with screenshots of failures)
